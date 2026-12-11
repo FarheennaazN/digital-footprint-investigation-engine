@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Main Dashboard | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-xxl">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold text-white mb-1">Intelligence Overview Dashboard</h2>
+      <p class="text-muted small mb-0">Real-time footprint inventory, AI risk indicator distribution, and recent case activity.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('analyze_page') }}" class="btn btn-cyber">
+        <i class="bi bi-plus-lg me-1"></i>New URL Analysis
+      </a>
+      <a href="{{ url_for('reports_page') }}" class="btn btn-outline-cyber">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Export Reports
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <div class="cyber-card kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="text-muted small">Analyzed Websites</div>
+            <div class="kpi-value" id="kpi-websites">{{ stats.counts.total_websites }}</div>
+            <div class="small text-purple mt-1">Public Domains Mapped</div>
+          </div>
+          <span class="kpi-icon" style="background: rgba(168,85,247,0.16); color: #a855f7;">
+            <i class="bi bi-globe"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="cyber-card kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="text-muted small">Public Accounts</div>
+            <div class="kpi-value" id="kpi-accounts">{{ stats.counts.total_accounts }}</div>
+            <div class="small text-cyber mt-1">Social Handles Linked</div>
+          </div>
+          <span class="kpi-icon" style="background: rgba(56,189,248,0.16); color: #38bdf8;">
+            <i class="bi bi-person-badge"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="cyber-card kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="text-muted small">Analyzed Articles</div>
+            <div class="kpi-value" id="kpi-articles">{{ stats.counts.total_articles }}</div>
+            <div class="small text-info mt-1">Avg Risk: {{ stats.avg_risk_score }}/100</div>
+          </div>
+          <span class="kpi-icon" style="background: rgba(99,102,241,0.16); color: #818cf8;">
+            <i class="bi bi-newspaper"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="cyber-card kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="text-muted small">Extracted Claims</div>
+            <div class="kpi-value" id="kpi-claims">{{ stats.counts.total_claims }}</div>
+            <div class="small text-warning mt-1">{{ stats.counts.total_evidence }} Evidence Records</div>
+          </div>
+          <span class="kpi-icon" style="background: rgba(245,158,11,0.16); color: #fbbf24;">
+            <i class="bi bi-chat-square-quote"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-5">
+      <div class="cyber-card h-100">
+        <div class="cyber-panel-header">
+          <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-pie-chart me-2 text-purple"></i>Misinformation Risk Indicators</h6>
+          <span class="epistemic-pill epistemic-ai">AI Indicators Only</span>
+        </div>
+        <div class="p-4" style="height: 300px;">
+          <canvas id="riskDistributionChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="cyber-card h-100">
+        <div class="cyber-panel-header">
+          <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-graph-up me-2 text-cyber"></i>Investigation Activity &amp; Risk Trend</h6>
+          <span class="small text-muted">Average AI risk score over time</span>
+        </div>
+        <div class="p-4" style="height: 300px;">
+          <canvas id="timelineTrendChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Investigations & Evidence Stance -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="cyber-card">
+        <div class="cyber-panel-header">
+          <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-clock-history me-2 text-cyber"></i>Recent Investigations</h6>
+          <a href="{{ url_for('history_page') }}" class="btn btn-sm btn-outline-light">View All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-cyber table-hover">
+            <thead>
+              <tr>
+                <th>Case Title</th>
+                <th>Type</th>
+                <th>AI Risk Score</th>
+                <th>Date (UTC)</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recent-investigations-body">
+              {% for inv in stats.recent_investigations %}
+              <tr>
+                <td>
+                  <div class="fw-semibold text-white">{{ inv.title }}</div>
+                  <div class="small text-muted text-truncate" style="max-width: 310px;">{{ inv.target_url }}</div>
+                </td>
+                <td><span class="badge bg-dark border border-secondary text-capitalize">{{ inv.source_type }}</span></td>
+                <td>
+                  <span class="badge {% if inv.risk_level == 'High' %}badge-risk-high{% elif inv.risk_level == 'Elevated' %}badge-risk-elevated{% elif inv.risk_level == 'Moderate' %}badge-risk-moderate{% else %}badge-risk-low{% endif %}">
+                    {{ inv.risk_score }} / 100 ({{ inv.risk_level }})
+                  </span>
+                </td>
+                <td class="small text-muted font-mono">{{ inv.created_at }}</td>
+                <td class="text-end text-nowrap">
+                  <a href="{{ url_for('network_page', investigation_id=inv.id) }}" class="btn btn-sm btn-outline-cyber" title="Network Graph"><i class="bi bi-diagram-3"></i></a>
+                  <a href="{{ url_for('evidence_page', investigation_id=inv.id) }}" class="btn btn-sm btn-outline-light" title="Evidence"><i class="bi bi-folder2-open"></i></a>
+                  <a href="{{ url_for('reports_page', investigation_id=inv.id) }}" class="btn btn-sm btn-cyber" title="PDF Report"><i class="bi bi-file-earmark-pdf"></i></a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="cyber-card h-100">
+        <div class="cyber-panel-header">
+          <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-layers me-2 text-purple"></i>Evidence Stance Balance</h6>
+        </div>
+        <div class="p-4" style="height: 270px;">
+          <canvas id="stanceChart"></canvas>
+        </div>
+        <div class="px-4 pb-3 small text-muted">
+          Risk scores highlight linguistic, similarity, and timing signals for human verification—never automated guilt.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
