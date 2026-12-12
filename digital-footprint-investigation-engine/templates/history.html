@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Investigation History | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-xxl">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold text-white mb-1">Investigation History &amp; Unified Search</h2>
+      <p class="text-muted small mb-0">Search across accounts, websites, articles, and claims; filter by date, source type, and AI risk level.</p>
+    </div>
+    <a href="{{ url_for('analyze_page') }}" class="btn btn-cyber">
+      <i class="bi bi-plus-lg me-1"></i>New Investigation
+    </a>
+  </div>
+
+  <div class="cyber-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small text-muted">Search Accounts, Websites, Articles, or Claims</label>
+        <input type="text" id="hist-query" class="form-control form-control-sm" placeholder="e.g. @metro_watch_feed, water, rebate...">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Source Type</label>
+        <select id="hist-source-type" class="form-select form-select-sm">
+          <option value="all">All Types</option>
+          <option value="website">Website</option>
+          <option value="article">Article</option>
+          <option value="account">Account</option>
+          <option value="claim">Claim</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Risk Level</label>
+        <select id="hist-risk-level" class="form-select form-select-sm">
+          <option value="all">All Levels</option>
+          <option value="High">High</option>
+          <option value="Elevated">Elevated</option>
+          <option value="Moderate">Moderate</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">From Date</label>
+        <input type="date" id="hist-date-from" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <input type="date" id="hist-date-to" class="form-control form-control-sm" title="To Date">
+        <button id="hist-search-btn" class="btn btn-sm btn-cyber">Search</button>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-pills mb-3" id="historyTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-cases" type="button" role="tab">
+        Investigations <span class="badge bg-dark ms-1" id="cnt-cases">0</span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-entities" type="button" role="tab">
+        Mapped Entities <span class="badge bg-dark ms-1" id="cnt-entities">0</span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-claims" type="button" role="tab">
+        Extracted Claims <span class="badge bg-dark ms-1" id="cnt-claims">0</span>
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="tab-cases" role="tabpanel">
+      <div class="cyber-card">
+        <div class="table-responsive">
+          <table class="table table-cyber table-hover">
+            <thead>
+              <tr>
+                <th>Investigation</th>
+                <th>Type</th>
+                <th>AI Risk Indicator</th>
+                <th>Nodes / Claims / Evidence</th>
+                <th>Date (UTC)</th>
+                <th class="text-end">Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="hist-cases-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-entities" role="tabpanel">
+      <div class="cyber-card">
+        <div class="table-responsive">
+          <table class="table table-cyber table-hover">
+            <thead>
+              <tr>
+                <th>Entity Name</th>
+                <th>Type</th>
+                <th>Domain / Platform</th>
+                <th>Investigation</th>
+                <th>Published</th>
+              </tr>
+            </thead>
+            <tbody id="hist-entities-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-claims" role="tabpanel">
+      <div class="cyber-card">
+        <div class="table-responsive">
+          <table class="table table-cyber table-hover">
+            <thead>
+              <tr>
+                <th>Claim Statement (Allegation)</th>
+                <th>Keywords</th>
+                <th>Similarity</th>
+                <th>Investigation</th>
+              </tr>
+            </thead>
+            <tbody id="hist-claims-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Home | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-xxl">
+  <section class="hero-banner mb-4">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="epistemic-pill epistemic-ai mb-3"><i class="bi bi-cpu"></i> AI-Assisted Public OSINT Platform</span>
+        <h1 class="display-5 fw-bold text-white mb-3">Digital Footprint Investigation Engine</h1>
+        <p class="lead text-secondary mb-4">
+          Analyze publicly accessible websites, articles, and social references to map entity connections,
+          detect repeated claim clusters, and document supporting or contradicting evidence—while keeping
+          verified facts, allegations, and AI risk indicators strictly distinct.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('analyze_page') }}" class="btn btn-cyber btn-lg px-4">
+            <i class="bi bi-search me-2"></i>Launch Footprint Analysis
+          </a>
+          <a href="{{ url_for('dashboard_page') }}" class="btn btn-outline-cyber btn-lg px-4">
+            <i class="bi bi-speedometer2 me-2"></i>Open Intelligence Dashboard
+          </a>
+          <a href="{{ url_for('network_page') }}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-diagram-3 me-2"></i>Explore Network Graph
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="cyber-card p-4">
+          <h6 class="text-uppercase text-muted small fw-semibold mb-3">Live Corpus Snapshot</h6>
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="p-3 rounded bg-surface-dark border border-secondary border-opacity-25">
+                <div class="fs-3 fw-bold text-purple">{{ stats.counts.total_websites }}</div>
+                <div class="small text-muted">Websites</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded bg-surface-dark border border-secondary border-opacity-25">
+                <div class="fs-3 fw-bold text-cyber">{{ stats.counts.total_accounts }}</div>
+                <div class="small text-muted">Accounts</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded bg-surface-dark border border-secondary border-opacity-25">
+                <div class="fs-3 fw-bold text-white">{{ stats.counts.total_articles }}</div>
+                <div class="small text-muted">Articles</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded bg-surface-dark border border-secondary border-opacity-25">
+                <div class="fs-3 fw-bold text-warning">{{ stats.counts.total_claims }}</div>
+                <div class="small text-muted">Claims</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ethics-banner mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <i class="bi bi-shield-check text-purple me-2"></i>
+        <strong>Responsible Investigation Safeguards:</strong>
+        Publicly accessible sources only (no login/paywall bypassing). AI risk scores reflect statistical patterns—never proof of misinformation or malicious intent.
+      </div>
+      <div class="d-flex gap-2">
+        <span class="epistemic-pill epistemic-fact">Verified Fact</span>
+        <span class="epistemic-pill epistemic-allegation">Allegation</span>
+        <span class="epistemic-pill epistemic-ai">AI Assessment</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="cyber-card cyber-card-hover p-4 h-100">
+        <div class="kpi-icon bg-primary bg-opacity-10 text-cyber mb-3"><i class="bi bi-globe2"></i></div>
+        <h5 class="text-white">Footprint Extraction</h5>
+        <p class="text-muted small mb-3">Extract metadata, keywords, publication timestamps, outbound domains, and public handles from open web pages.</p>
+        <a href="{{ url_for('analyze_page') }}" class="text-cyber text-decoration-none small fw-semibold">Analyze a URL &rarr;</a>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="cyber-card cyber-card-hover p-4 h-100">
+        <div class="kpi-icon bg-purple bg-opacity-10 text-purple mb-3" style="background: rgba(168,85,247,.14);"><i class="bi bi-diagram-3"></i></div>
+        <h5 class="text-white">D3.js Network Graph</h5>
+        <p class="text-muted small mb-3">Visualize interactive force-directed connections across accounts, websites, articles, and extracted claims.</p>
+        <a href="{{ url_for('network_page') }}" class="text-purple text-decoration-none small fw-semibold">Inspect Graph &rarr;</a>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="cyber-card cyber-card-hover p-4 h-100">
+        <div class="kpi-icon bg-warning bg-opacity-10 text-warning mb-3"><i class="bi bi-cpu"></i></div>
+        <h5 class="text-white">NLP Pattern Detection</h5>
+        <p class="text-muted small mb-3">Identify TF-IDF textual similarity, repeated narratives, and tight temporal bursts with transparent explanations.</p>
+        <a href="{{ url_for('detection_page') }}" class="text-warning text-decoration-none small fw-semibold">Run Detection &rarr;</a>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="cyber-card cyber-card-hover p-4 h-100">
+        <div class="kpi-icon bg-success bg-opacity-10 text-success mb-3"><i class="bi bi-file-earmark-pdf"></i></div>
+        <h5 class="text-white">Evidence &amp; PDF Dossiers</h5>
+        <p class="text-muted small mb-3">Compare supporting vs. contradicting records and export structured investigation PDFs.</p>
+        <a href="{{ url_for('reports_page') }}" class="text-success text-decoration-none small fw-semibold">Download Reports &rarr;</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

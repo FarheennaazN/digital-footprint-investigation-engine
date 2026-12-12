@@ -1,0 +1,23 @@
+[build]
+  publish = "netlify-site"
+
+# Replace YOUR-BACKEND.onrender.com after deploying the Flask API using render.yaml.
+[[redirects]]
+  from = "/api/*"
+  to = "https://digital-footprint-investigation-engine.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/health"
+  to = "https://digital-footprint-investigation-engine.onrender.com/health"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

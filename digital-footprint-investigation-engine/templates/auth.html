@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Login & Registration | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 920px;">
+  <div class="cyber-card overflow-hidden">
+    <div class="row g-0">
+      <div class="col-lg-5 p-4 p-lg-5 bg-surface-dark border-end border-secondary border-opacity-25 d-flex flex-column justify-content-between">
+        <div>
+          <span class="epistemic-pill epistemic-ai mb-3"><i class="bi bi-lock"></i> Analyst Access</span>
+          <h3 class="text-white fw-bold mb-3">Investigator Workspace</h3>
+          <p class="text-muted small mb-4">
+            Sign in or register an analyst account to attribute new digital footprint investigations,
+            annotate evidence, and export PDF dossiers.
+          </p>
+          <div class="p-3 rounded border border-info border-opacity-25 bg-dark mb-3">
+            <div class="small fw-semibold text-cyber mb-1"><i class="bi bi-shield-lock me-1"></i>Secure Analyst Access</div>
+            <div class="small text-muted">Create your own analyst account. Public deployments do not expose shared demo credentials.</div>
+          </div>
+        </div>
+        <div class="small text-dim">
+          Passwords are salted and hashed locally using Werkzeug PBKDF2. Only public OSINT data is stored.
+        </div>
+      </div>
+
+      <div class="col-lg-7 p-4 p-lg-5">
+        <ul class="nav nav-pills mb-4" id="authTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link {% if mode != 'register' %}active{% endif %}" id="login-tab" data-bs-toggle="pill" data-bs-target="#login-pane" type="button" role="tab">
+              Sign In
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link {% if mode == 'register' %}active{% endif %}" id="register-tab" data-bs-toggle="pill" data-bs-target="#register-pane" type="button" role="tab">
+              Register Analyst
+            </button>
+          </li>
+        </ul>
+
+        <div id="auth-alert" class="alert d-none small" role="alert"></div>
+
+        <div class="tab-content">
+          <div class="tab-pane fade {% if mode != 'register' %}show active{% endif %}" id="login-pane" role="tabpanel">
+            <form id="login-form" novalidate>
+              <div class="mb-3">
+                <label class="form-label small text-muted">Email or Username</label>
+                <input type="text" class="form-control" id="login-identifier" placeholder="you@example.com" required>
+              </div>
+              <div class="mb-4">
+                <label class="form-label small text-muted">Password</label>
+                <input type="password" class="form-control" id="login-password" placeholder="Enter password" required>
+              </div>
+              <button type="submit" class="btn btn-cyber w-100 py-2">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Workspace
+              </button>
+            </form>
+          </div>
+
+          <div class="tab-pane fade {% if mode == 'register' %}show active{% endif %}" id="register-pane" role="tabpanel">
+            <form id="register-form" novalidate>
+              <div class="mb-3">
+                <label class="form-label small text-muted">Username</label>
+                <input type="text" class="form-control" id="reg-username" placeholder="e.g. cyber_researcher" minlength="3" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small text-muted">Email Address</label>
+                <input type="email" class="form-control" id="reg-email" placeholder="researcher@org.example" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small text-muted">Analyst Role</label>
+                <input type="text" class="form-control" id="reg-role" value="OSINT Investigator" maxlength="40">
+              </div>
+              <div class="mb-4">
+                <label class="form-label small text-muted">Password (min 8 characters)</label>
+                <input type="password" class="form-control" id="reg-password" minlength="8" required>
+              </div>
+              <button type="submit" class="btn btn-cyber w-100 py-2">
+                <i class="bi bi-person-plus me-2"></i>Create Analyst Account
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const alertBox = document.getElementById("auth-alert");
+  const showAuthAlert = (msg, ok = false) => {
+    alertBox.className = `alert small ${ok ? "alert-success" : "alert-danger"}`;
+    alertBox.textContent = msg;
+    alertBox.classList.remove("d-none");
+  };
+
+  document.getElementById("login-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await DFIE.fetchJson("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          identifier: document.getElementById("login-identifier").value,
+          password: document.getElementById("login-password").value,
+        }),
+      });
+      showAuthAlert(res.message + " Redirecting to dashboard...", true);
+      setTimeout(() => { window.location.href = "/dashboard"; }, 700);
+    } catch (err) {
+      showAuthAlert(err.message, false);
+    }
+  });
+
+  document.getElementById("register-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await DFIE.fetchJson("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          username: document.getElementById("reg-username").value,
+          email: document.getElementById("reg-email").value,
+          role: document.getElementById("reg-role").value,
+          password: document.getElementById("reg-password").value,
+        }),
+      });
+      showAuthAlert(res.message + " Redirecting to dashboard...", true);
+      setTimeout(() => { window.location.href = "/dashboard"; }, 700);
+    } catch (err) {
+      showAuthAlert(err.message, false);
+    }
+  });
+});
+</script>
+{% endblock %}

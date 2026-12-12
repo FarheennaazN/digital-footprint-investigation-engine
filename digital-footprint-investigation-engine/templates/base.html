@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar navbar-expand-xl dfie-navbar sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white fw-bold" href="{{ url_for('home_page') }}">
+        <span class="brand-mark"><i class="bi bi-radar"></i></span>
+        <span class="d-none d-sm-inline">DFIE <span class="text-purple fw-normal small">OSINT Engine</span></span>
+      </a>
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#dfieNavbar" aria-controls="dfieNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="dfieNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-xl-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('home_page') }}"><i class="bi bi-house-door me-1"></i>Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/dashboard' %}active{% endif %}" href="{{ url_for('dashboard_page') }}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/analyze' %}active{% endif %}" href="{{ url_for('analyze_page') }}"><i class="bi bi-search me-1"></i>Analyze</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/network' %}active{% endif %}" href="{{ url_for('network_page') }}"><i class="bi bi-diagram-3 me-1"></i>Network Graph</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/detection' %}active{% endif %}" href="{{ url_for('detection_page') }}"><i class="bi bi-shield-exclamation me-1"></i>Detection</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/evidence' %}active{% endif %}" href="{{ url_for('evidence_page') }}"><i class="bi bi-folder2-open me-1"></i>Evidence</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/history' %}active{% endif %}" href="{{ url_for('history_page') }}"><i class="bi bi-clock-history me-1"></i>History</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/reports' %}active{% endif %}" href="{{ url_for('reports_page') }}"><i class="bi bi-file-earmark-pdf me-1"></i>Reports</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          {% if current_user %}
+            <span class="badge bg-dark border border-secondary text-light py-2 px-3">
+              <i class="bi bi-person-check text-cyber me-1"></i>{{ current_user.username }}
+            </span>
+            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-light">Logout</a>
+          {% else %}
+            <a href="{{ url_for('auth_page') }}" class="btn btn-sm btn-cyber">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Login / Register
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+    {% if error_message %}
+      <div class="alert alert-danger border-danger bg-dark text-light mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>{{ error_message }}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="dfie-footer">
+    <div class="container-fluid px-3 px-lg-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div>
+        <strong class="text-light">Digital Footprint Investigation Engine</strong> — Public OSINT &amp; NLP Misinformation Pattern Research
+      </div>
+      <div class="text-center text-md-end">
+        Public sources only &bull; Distinguishes Verified Facts, Allegations &amp; AI Risk Indicators &bull; Risk scores are not proof
+      </div>
+    </div>
+  </footer>
+
+  <div id="dfie-toast-container" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Misinformation Detection | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-xxl">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h2 class="fw-bold text-white mb-1">AI Misinformation Pattern Detection</h2>
+      <p class="text-muted small mb-0">
+        NLP TF-IDF cosine similarity, repeated claim detection, and temporal posting burst indicators.
+      </p>
+    </div>
+    <div style="min-width: 260px;">
+      <select id="detection-inv-select" class="form-select form-select-sm">
+        <option value="">All Stored Investigations</option>
+        {% for inv in investigations %}
+        <option value="{{ inv.id }}">#{{ inv.id }} — {{ inv.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="ethics-banner mb-4">
+    <i class="bi bi-exclamation-diamond text-warning me-2"></i>
+    <strong>Analytical Safeguard:</strong> High similarity or tight temporal clustering only indicates statistical overlap or potential coordination signals.
+    This engine <strong>never</strong> automatically labels any person or account as malicious, and risk scores are <strong>not</strong> proof of misinformation.
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="cyber-card p-4 h-100">
+        <div class="small text-muted mb-1">Coordination &amp; Overlap Indicator</div>
+        <div class="display-6 fw-bold text-purple" id="det-coord-score">—</div>
+        <div class="small text-muted mt-1" id="det-coord-summary">Loading NLP analysis...</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="cyber-card p-4 h-100">
+        <div class="small text-muted mb-1">High-Similarity Claim Pairs</div>
+        <div class="display-6 fw-bold text-cyber" id="det-sim-pairs">—</div>
+        <div class="small text-muted mt-1">TF-IDF cosine overlap &ge; 50%</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="cyber-card p-4 h-100">
+        <div class="small text-muted mb-1">Temporal Burst Windows</div>
+        <div class="display-6 fw-bold text-warning" id="det-burst-pairs">—</div>
+        <div class="small text-muted mt-1">Similar public items within &le; 60 minutes</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="cyber-card mb-4">
+        <div class="cyber-panel-header">
+          <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-intersect me-2 text-purple"></i>Explainable Similarity &amp; Timing Matches</h6>
+          <span class="epistemic-pill epistemic-ai">AI-Generated Assessment</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-cyber">
+            <thead>
+              <tr>
+                <th>Compared Public Sources</th>
+                <th>Similarity</th>
+                <th>Timing</th>
+                <th>Why Flagged</th>
+              </tr>
+            </thead>
+            <tbody id="det-pairs-body">
+              <tr><td colspan="4" class="text-center text-muted py-4">Analyzing corpus...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cyber-card">
+        <div class="cyber-panel-header">
+          <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-chat-left-quote me-2 text-warning"></i>Extracted Claims &amp; Risk Indicators</h6>
+          <span class="epistemic-pill epistemic-allegation">Allegations / Unverified</span>
+        </div>
+        <div class="p-3" id="det-claims-list"></div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="cyber-card p-4">
+        <h6 class="text-white fw-semibold mb-2"><i class="bi bi-sliders me-2 text-cyber"></i>Custom Multi-Post Coordination Workbench</h6>
+        <p class="small text-muted mb-3">
+          Test TF-IDF similarity and timestamp clustering across multiple public posts or article excerpts.
+        </p>
+        <div id="custom-posts-container" class="d-grid gap-3 mb-3"></div>
+        <div class="d-flex gap-2">
+          <button type="button" id="add-post-row-btn" class="btn btn-sm btn-outline-light">+ Add Public Post</button>
+          <button type="button" id="run-custom-det-btn" class="btn btn-sm btn-cyber flex-grow-1">
+            <i class="bi bi-play-fill me-1"></i>Run Similarity &amp; Timing Check
+          </button>
+        </div>
+        <div id="custom-det-result" class="mt-3 d-none"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/detection.js') }}"></script>
+{% endblock %}

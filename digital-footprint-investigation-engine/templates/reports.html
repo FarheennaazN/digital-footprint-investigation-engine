@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Download Report | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-xxl">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold text-white mb-1">Investigation Reports &amp; PDF Export</h2>
+      <p class="text-muted small mb-0">Preview detected patterns, relationships, evidence, and export full PDF intelligence dossiers.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <select id="report-inv-select" class="form-select form-select-sm" style="min-width: 280px;">
+        {% for inv in investigations %}
+        <option value="{{ inv.id }}" {% if selected_investigation_id == inv.id %}selected{% endif %}>
+          #{{ inv.id }} — {{ inv.title }}
+        </option>
+        {% endfor %}
+      </select>
+      {% if detail %}
+      <a id="download-pdf-btn" href="{{ url_for('api_download_pdf', inv_id=detail.investigation.id) }}" class="btn btn-cyber">
+        <i class="bi bi-file-earmark-arrow-down me-2"></i>Download PDF Report
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if detail %}
+  {% set inv = detail.investigation %}
+  <div class="ethics-banner mb-4">
+    <i class="bi bi-shield-exclamation text-purple me-2"></i>
+    <strong>Epistemic Separation:</strong> This report separates <strong>Verified Facts</strong> (directly observed public records/metadata),
+    <strong>Allegations</strong> (extracted claims), and <strong>AI-Generated Assessments</strong> (risk indicators that require human verification).
+  </div>
+
+  <div class="cyber-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+      <div>
+        <span class="badge bg-dark border border-secondary text-uppercase mb-2">Case #{{ inv.id }} &bull; {{ inv.source_type }}</span>
+        <h3 class="text-white fw-bold mb-1">{{ inv.title }}</h3>
+        <div class="small font-mono text-cyber">{{ inv.target_url }}</div>
+      </div>
+      <div class="text-end">
+        <div class="small text-muted">AI Risk Indicator</div>
+        <span class="badge fs-6 {% if inv.risk_level == 'High' %}badge-risk-high{% elif inv.risk_level == 'Elevated' %}badge-risk-elevated{% elif inv.risk_level == 'Moderate' %}badge-risk-moderate{% else %}badge-risk-low{% endif %}">
+          {{ inv.risk_score }}/100 ({{ inv.risk_level }})
+        </span>
+        <div class="small text-muted mt-1">{{ inv.created_at }} UTC</div>
+      </div>
+    </div>
+    <p class="text-secondary mb-0">{{ inv.summary }}</p>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="cyber-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="text-white fw-semibold mb-0">Verified Facts (Observed Metadata)</h6>
+          <span class="epistemic-pill epistemic-fact">Verified Fact</span>
+        </div>
+        <ul class="small text-secondary mb-0 ps-3">
+          {% for fact in inv.verified_facts %}
+          <li class="mb-2">{{ fact }}</li>
+          {% else %}
+          <li>No verified metadata notes stored.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="cyber-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="text-white fw-semibold mb-0">AI-Generated Signal Breakdown</h6>
+          <span class="epistemic-pill epistemic-ai">AI Assessment</span>
+        </div>
+        {% for sig in inv.ai_assessment.get('signals', []) %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="text-light">{{ sig.factor }}</span>
+            <span class="font-mono text-purple">{{ sig.score }}/100</span>
+          </div>
+          <div class="progress progress-cyber mb-1">
+            <div class="progress-bar bg-primary" style="width: {{ sig.score }}%;"></div>
+          </div>
+          <div class="small text-muted">{{ sig.detail }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="cyber-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="text-white fw-semibold mb-0">Extracted Claims</h6>
+          <span class="epistemic-pill epistemic-allegation">Allegations</span>
+        </div>
+        {% for c in detail.claims %}
+        <div class="p-3 rounded bg-surface-dark border border-secondary border-opacity-25 mb-2">
+          <div class="small text-white fw-semibold mb-1">{{ c.claim_text }}</div>
+          <div class="small text-muted">Keywords: <span class="text-cyber">{{ c.keywords }}</span></div>
+        </div>
+        {% else %}
+        <div class="small text-muted">No claims recorded.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="cyber-card p-4 h-100">
+        <h6 class="text-white fw-semibold mb-3">Mapped Relationships ({{ detail.relationships|length }})</h6>
+        <div class="table-responsive" style="max-height: 260px;">
+          <table class="table table-cyber table-sm">
+            <thead>
+              <tr><th>Source</th><th>Relation</th><th>Target</th></tr>
+            </thead>
+            <tbody>
+              {% for r in detail.relationships %}
+              <tr>
+                <td class="small text-white">{{ r.source_name }}</td>
+                <td><span class="badge bg-dark border border-secondary small">{{ r.relationship_type }}</span></td>
+                <td class="small text-cyber">{{ r.target_name }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cyber-card p-4">
+    <h6 class="text-white fw-semibold mb-3">Evidence Summary ({{ detail.evidence|length }} Records)</h6>
+    {% for ev in detail.evidence %}
+    <div class="p-3 rounded bg-surface-dark border border-secondary border-opacity-25 mb-2">
+      <div class="d-flex flex-wrap justify-content-between gap-2 mb-1">
+        <strong class="text-white small">{{ ev.source_title }}</strong>
+        <span class="badge {% if ev.stance == 'Contradicting' %}badge-risk-low{% elif ev.stance == 'Supporting' %}badge-risk-elevated{% else %}badge-risk-moderate{% endif %}">
+          {{ ev.stance }} &bull; {{ ev.epistemic_category }}
+        </span>
+      </div>
+      <div class="small font-mono text-cyber text-truncate mb-1">{{ ev.source_url }}</div>
+      <div class="small text-secondary">{{ ev.excerpt }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="cyber-card p-5 text-center text-muted">No investigations found yet. Run an analysis first!</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

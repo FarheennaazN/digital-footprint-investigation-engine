@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: digital-footprint-investigation-engine
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 2 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DFIE_SECRET_KEY
+        generateValue: true
+      - key: DFIE_HTTPS_ONLY
+        value: "true"
+      - key: DFIE_DATABASE_PATH
+        value: /var/data/dfie.db
+    disk:
+      name: dfie-data
+      mountPath: /var/data
+      sizeGB: 1

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Digital Footprint Analysis | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-xxl">
+  <div class="mb-4">
+    <h2 class="fw-bold text-white mb-1">Digital Footprint Analysis</h2>
+    <p class="text-muted small mb-0">
+      Submit a publicly accessible website/article URL—or paste open public text—to extract claims, keywords,
+      metadata, outbound links, and explainable AI risk indicators.
+    </p>
+  </div>
+
+  <div class="ethics-banner mb-4">
+    <i class="bi bi-info-circle text-cyber me-2"></i>
+    <strong>Public Access Policy:</strong> Only openly accessible <code>http://</code> and <code>https://</code> pages are fetched.
+    Private networks, logins, paywalls, and protected accounts are never bypassed.
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="cyber-card p-4">
+        <ul class="nav nav-pills mb-3" id="analyzeModeTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="mode-url-tab" data-bs-toggle="pill" data-bs-target="#mode-url-pane" type="button" role="tab">
+              <i class="bi bi-link-45deg me-1"></i>Analyze Public URL
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="mode-text-tab" data-bs-toggle="pill" data-bs-target="#mode-text-pane" type="button" role="tab">
+              <i class="bi bi-file-text me-1"></i>Analyze Public Text
+            </button>
+          </li>
+        </ul>
+
+        <div id="analyze-error" class="alert alert-danger d-none small"></div>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="mode-url-pane" role="tabpanel">
+            <form id="url-analyze-form">
+              <div class="mb-3">
+                <label class="form-label small text-muted">Public Website or Article URL</label>
+                <input type="url" class="form-control" id="analyze-url" placeholder="https://example.org/public-article" required>
+                <div class="form-text text-dim">Must start with http:// or https:// and be publicly accessible.</div>
+              </div>
+              <button type="submit" class="btn btn-cyber w-100 py-2" id="url-submit-btn">
+                <i class="bi bi-radar me-2"></i>Extract &amp; Analyze Public URL
+              </button>
+            </form>
+
+            <hr class="border-secondary border-opacity-25 my-4">
+            <div class="small fw-semibold text-muted mb-2">Quick-Load Public Demonstration URLs:</div>
+            <div class="d-grid gap-2">
+              {% for s in samples %}
+              <button type="button" class="btn btn-sm btn-outline-cyber text-start sample-url-btn" data-url="{{ s.url }}">
+                <div class="fw-semibold text-truncate">{{ s.title }}</div>
+                <div class="font-mono small opacity-75 text-truncate">{{ s.url }}</div>
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="mode-text-pane" role="tabpanel">
+            <form id="text-analyze-form">
+              <div class="mb-3">
+                <label class="form-label small text-muted">Headline / Case Title</label>
+                <input type="text" class="form-control" id="manual-title" placeholder="e.g. Public Transit Advisory Claim" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small text-muted">Reference Public URL (Optional)</label>
+                <input type="url" class="form-control" id="manual-url" placeholder="https://public-source.example/post">
+              </div>
+              <div class="mb-3">
+                <label class="form-label small text-muted">Published Timestamp (Optional)</label>
+                <input type="text" class="form-control" id="manual-date" placeholder="2026-12-11 14:30:00">
+              </div>
+              <div class="mb-3">
+                <label class="form-label small text-muted">Publicly Visible Text Content</label>
+                <textarea class="form-control" id="manual-text" rows="5" placeholder="Paste publicly visible article or social post text (minimum 30 characters)..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-cyber w-100 py-2" id="text-submit-btn">
+                <i class="bi bi-cpu me-2"></i>Run NLP &amp; Claim Extraction
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="cyber-card p-4 h-100" id="analysis-results-panel">
+        <div id="analysis-placeholder" class="text-center py-5 text-muted">
+          <i class="bi bi-radar display-4 text-purple d-block mb-3"></i>
+          <h5 class="text-white">Ready to Analyze Public Digital Footprints</h5>
+          <p class="small mx-auto" style="max-width: 460px;">
+            Enter a public URL or pick one of the demonstration links on the left. Results are automatically
+            saved to SQLite so you can explore their Network Graph, Evidence, and PDF Report immediately.
+          </p>
+        </div>
+
+        <div id="analysis-output" class="d-none"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analyze.js') }}"></script>
+{% endblock %}
